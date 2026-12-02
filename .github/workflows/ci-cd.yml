@@ -95,7 +95,7 @@ jobs:
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
-          source: "dist,Dockerfile,deploy.sh,nginx.conf"
+          source: "dist,Dockerfile,deploy.sh,nginx.conf,package.json"
           target: /home/sjors/asklive_frontend
           rm: true # wipes the target folder first so old build files don't pile up
 
