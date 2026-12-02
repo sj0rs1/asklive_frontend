@@ -129,6 +129,11 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
+      - name: Install OpenVPN
+        run: |
+          sudo apt update
+          sudo apt install -y openvpn openvpn-systemd-resolved
+
       - name: Write VPN config
         run: echo "${{ secrets.OPENVPN_CONFIG }}" > client.ovpn
 
