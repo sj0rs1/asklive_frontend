@@ -167,11 +167,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const setLoadingAction = useCallback((value: boolean) => setLoading(value), [])
 
-  function withLoading<T>(fn: () => Promise<T>): Promise<T> {
-    setLoadingAction(true)
-    return fn().finally(() => setLoadingAction(false))
-  }
-
   const handleError = useCallback((err: unknown) => {
     setLoadingAction(false)
     if (err instanceof AskLiveError) {
@@ -182,6 +177,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setErrorState('Unexpected error')
     }
   }, [setLoadingAction, setErrorState])
+
+  function withLoading<T>(fn: () => Promise<T>): Promise<T> {
+    setLoadingAction(true)
+    return fn()
+      .catch((err) => {
+        // Surface failures in the UI instead of letting callers swallow them silently.
+        handleError(err)
+        throw err
+      })
+      .finally(() => setLoadingAction(false))
+  }
 
   const createSession = useCallback(async () => {
     const data = await withLoading(() => api.createSession())
